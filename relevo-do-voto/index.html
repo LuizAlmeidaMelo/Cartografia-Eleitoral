@@ -11,7 +11,7 @@
    IDEA: um relevo, o voto como terreno; cada UF ergue uma coluna do tamanho do seu saldo
    PICTURE: mapa 3D em tela cheia, câmera que voa entre os passos da história
    COLOUR and TYPE: branco e tinta #101418, vermelho PT #e5484d, azul adversário #2f7fe0, amarelo #ffd84a só no número-chave; Manrope
-   LAYOUT: mapa no topo com cartão da história sobreposto; depois números, gráfico, tabela e método */
+   LAYOUT: mapa no topo com cartão da história sobreposto; depois números, gráfico, tabela e metodologia */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef0f3);--mut:light-dark(#5b6470,#9aa3ae);--line:light-dark(#e3e6ea,#2a3038);--card:light-dark(rgba(255,255,255,.94),rgba(16,20,24,.92));--red:#e5484d;--blue:#2f7fe0;--key:#ffd84a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -31,10 +31,13 @@ button:focus-visible{outline:3px solid var(--key);outline-offset:2px}
 .title{max-width:520px}
 .title p{color:var(--mut);margin-top:8px;font-size:16px}
 .ctrls{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--card);padding:4px;border-radius:10px;border:1px solid var(--line)}
 .seg button{border:0;background:none;padding:0 12px;min-height:40px;border-radius:7px;font-size:14px;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .seg button:disabled{opacity:.35;cursor:not-allowed}
+#lang button{padding:0 10px;font-weight:700;letter-spacing:.02em}
+#metodo{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:48px;padding:0 14px;font-size:14px;font-weight:700}
 #tec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #anos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}#anos #play{grid-column:span 2}
 #play{font-weight:800;min-width:92px}#play[aria-pressed=true]{background:var(--key);color:#101418}
@@ -62,35 +65,53 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;whit
 th:first-child,td:first-child{text-align:left}
 th{font-weight:700;cursor:pointer;user-select:none}
 th[aria-sort]::after{content:" ↓"}
+th[aria-sort=ascending]::after{content:" ↑"}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .note{color:var(--mut);font-size:14px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}
-@media(max-width:600px){#stage{height:88vh}.ctrls{align-items:flex-start}.legend{display:none}.title p{display:none}.story{padding:14px}.story p{font-size:14px}}
+.met h3{font-size:20px;margin:26px 0 8px;line-height:1.2}
+.met h4{font-size:16px;margin:16px 0 4px}
+.met p{margin:0 0 10px}
+.met dl{margin:0;display:grid;gap:4px 14px;grid-template-columns:max-content minmax(0,1fr)}
+.met dt{font-weight:700;color:var(--mut);font-size:14px}.met dd{margin:0}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 28px}
+dialog{width:min(820px,calc(100% - 24px));max-height:88vh;border:1px solid var(--line);border-radius:14px;padding:0;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(16,20,24,.45)}
+.dhead{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:var(--bg);border-bottom:1px solid var(--line)}
+.dhead h2{margin:0;font-size:26px}
+.dhead button{border:1px solid var(--line);background:none;border-radius:8px;min-height:44px;padding:0 14px;font-weight:700}
+.dbody{padding:4px 20px 24px}
+@media(max-width:600px){#stage{height:88vh}.ctrls{align-items:flex-start}.row{justify-content:flex-start}.legend{display:none}.title p{display:none}.story{padding:14px}.story p{font-size:14px}.met dl{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<section id="stage" aria-label="Mapa 3D interativo">
+<section id="stage" aria-label="">
   <div id="map"></div>
   <div class="top">
     <div class="title">
-      <h1>O relevo do voto</h1>
-      <p>Cada estado ergue uma coluna do tamanho do saldo de votos que entregou no 2º turno presidencial. Brasil, 1989 a 2026.</p>
+      <h1 data-i="titulo"></h1>
+      <p data-i="subtitulo"></p>
     </div>
     <div class="ctrls">
-      <div class="seg" id="tec" role="group" aria-label="Técnica">
-        <button data-v="relevo">Relevo 3D</button><button data-v="coropletico">Coroplético</button><button data-v="dorling">Dorling</button><button data-v="prismas">Prismas 3D</button>
+      <div class="row">
+        <button id="metodo" data-i="metodologia"></button>
+        <div class="seg" id="lang" role="group" aria-label="Idioma / Language / Język">
+          <button data-l="pt" lang="pt-BR">PT</button><button data-l="en" lang="en">EN</button><button data-l="pl" lang="pl">PL</button>
+        </div>
       </div>
-      <div class="seg" id="modo" role="group" aria-label="Variável do relevo">
-        <button data-v="saldo">Saldo</button><button data-v="lados">Votos de cada lado</button><button data-v="mudanca">Mudança</button>
+      <div class="seg" id="tec" role="group">
+        <button data-v="relevo" data-i="t_relevo"></button><button data-v="coropletico" data-i="t_coro"></button><button data-v="dorling" data-i="t_dorling"></button><button data-v="prismas" data-i="t_prismas"></button>
       </div>
-      <div class="seg" id="anos" role="group" aria-label="Eleição"></div>
+      <div class="seg" id="modo" role="group">
+        <button data-v="saldo" data-i="m_saldo"></button><button data-v="lados" data-i="m_lados"></button><button data-v="mudanca" data-i="m_mudanca"></button>
+      </div>
+      <div class="seg" id="anos" role="group"></div>
     </div>
   </div>
   <div class="story" aria-live="polite">
     <h3 id="sT"></h3>
     <p id="sP"></p>
-    <div class="nav"><button id="prev" aria-label="Passo anterior">←</button><span id="sN"></span><button id="next" aria-label="Próximo passo">Próximo →</button></div>
+    <div class="nav"><button id="prev">←</button><span id="sN"></span><button id="next"></button></div>
   </div>
   <div class="legend" id="leg"></div>
   <div class="tip" id="tip"></div>
@@ -98,37 +119,26 @@ th[aria-sort]::after{content:" ↓"}
 
 <section class="band"><div class="wrap">
   <h2 id="kT"></h2>
-  <p class="note">Mesma eleição, três leituras: o território que o mapa pinta, o eleitorado que vive nesses estados e os votos de fato.</p>
+  <p class="note" data-i="k_intro"></p>
   <div class="kpis" id="kpis"></div>
-  <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Área, eleitorado e votos do candidato do PT por eleição"></svg></div>
-  <p class="note">Linhas: % da área do país nas UFs vencidas pelo candidato do PT, % do eleitorado dessas UFs e % dos votos válidos do candidato do PT. 1994 e 1998 foram decididas no 1º turno.</p>
+  <div class="fig" id="fig"><svg id="chart" role="img"></svg></div>
+  <p class="note" data-i="g_nota"></p>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <h2>Estado por estado</h2>
+  <h2 data-i="tab_t"></h2>
   <p class="note" id="tN"></p>
   <div class="scroll"><table id="tab"><thead><tr>
-    <th data-k="uf">UF</th><th data-k="pp">Cand. PT %</th><th data-k="pd">Adversário %</th><th data-k="m">Margem (p.p.)</th><th data-k="s" aria-sort="descending">Saldo de votos</th><th data-k="el">Eleitorado</th>
+    <th data-k="uf" data-i="th_uf"></th><th data-k="pp" data-i="th_pp"></th><th data-k="pd" data-i="th_pd"></th><th data-k="m" data-i="th_m"></th><th data-k="s" aria-sort="descending" data-i="th_s"></th><th data-k="el" data-i="th_el"></th>
   </tr></thead><tbody></tbody></table></div>
 </div></section>
 
-<section class="band" style="background:light-dark(#f3f4f6,#0b0e11)"><div class="wrap cols">
-  <div>
-    <h2>Sobre o projeto</h2>
-    <p>Os dados são os resultados oficiais do 2º turno da eleição presidencial por unidade da federação, do Tribunal Superior Eleitoral (TSE), organizados na base histórica 1989–2026 do projeto. Os votos do exterior não entram nas somas, por isso o saldo nacional difere em poucos milhares de votos do total oficial.</p>
-    <p><b>Saldo</b> é a diferença entre os votos do candidato do PT e os do adversário em cada UF. A soma dos saldos é o saldo nacional. Agrupar candidatos de eleições diferentes como "candidato do PT" e "adversário" é uma escolha analítica: os adversários mudam a cada eleição.</p>
-    <p><b>Mudança</b> compara o saldo de cada UF com o da eleição de 2º turno anterior. Os valores são agregados: não indicam que os mesmos eleitores mudaram de voto.</p>
-  </div>
-  <div>
-    <h2>Como ler</h2>
-    <p><b>Navegação.</b> Arraste para mover, role o scroll do mouse sobre o mapa para aproximar ou afastar e use o botão direito (ou Ctrl + arrastar) para girar e inclinar o mapa. As setas do teclado avançam e voltam a história. Para rolar a página, use a barra lateral ou passe o mouse fora do mapa, sobre o cartão da história ou a legenda.</p>
-    <p><b>Relevo 3D.</b> A altura da coluna é proporcional ao saldo, na mesma escala em todos os anos. A altura é o canal de leitura mais preciso dos três, mas colunas altas podem esconder estados atrás delas.</p>
-    <p><b>Prismas 3D.</b> Cada estado é erguido como um bloco. A cor e a altura mostram a mesma variável, a margem no 2º turno em pontos percentuais: vermelho quando o candidato do PT vence, azul quando vence o adversário, e mais alto quanto maior a vantagem. O botão Animar percorre as eleições de 1989 a 2026. Como a altura é uma porcentagem, o peso visual vem da área do estado, não do eleitorado.</p>
-    <p><b>Coroplético.</b> A cor indica a margem em pontos percentuais. Estados extensos e pouco povoados dominam a imagem.</p>
-    <p><b>Dorling.</b> Cada círculo tem área proporcional ao eleitorado apto, deslocado do centro do estado só o necessário para não sobrepor os outros.</p>
-    <p class="note">Elaboração: Luiz Antonio Melo. Fonte: TSE. Malha estadual simplificada a partir da base do projeto.</p>
-  </div>
-</div></section>
+<section class="band" style="background:light-dark(#f3f4f6,#0b0e11)"><div class="wrap met" id="metBand"></div></section>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <div class="dhead"><h2 id="dlgT" data-i="metodologia"></h2><button id="fechar" data-i="fechar"></button></div>
+  <div class="dbody met" id="dlgBody"></div>
+</dialog>
 
 <script>/* deck.gl 9.4.1, MIT License, vis.gl */
 (function webpackUniversalModuleDefinition(root, factory) {
@@ -16526,18 +16536,181 @@ long/index.js:
 <script>
 {
 const $=s=>document.querySelector(s);
-const fmt=new Intl.NumberFormat('pt-BR');
-const f1=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
-const mi=n=>{const a=Math.abs(n);return a>=1e6?f1(a/1e6)+' mi':fmt.format(Math.round(a/1e3))+' mil'};
+
+/* ---------- textos em três línguas ---------- */
+const TX={
+pt:{loc:'pt-BR',mi:'mi',mil:'mil',de:'de',
+ titulo:'O relevo do voto',subtitulo:'Cada estado ergue uma coluna do tamanho do saldo de votos que entregou no 2º turno presidencial. Brasil, 1989 a 2026.',
+ metodologia:'Metodologia',fechar:'Fechar',mapa:'Mapa 3D interativo',tec:'Técnica',modo:'Variável do relevo',eleicao:'Eleição',
+ t_relevo:'Relevo 3D',t_coro:'Coroplético',t_dorling:'Dorling',t_prismas:'Prismas 3D',
+ m_saldo:'Saldo',m_lados:'Votos de cada lado',m_mudanca:'Mudança',
+ animar:'▶ Animar',pausar:'❚❚ Pausar',animar_al:'Animar a série de eleições',proximo:'Próximo →',inicio:'Início',anterior_al:'Passo anterior',
+ k_intro:'Mesma eleição, três leituras: o território que o mapa pinta, o eleitorado que vive nesses estados e os votos de fato.',
+ g_nota:'Linhas: % da área do país nas UFs vencidas pelo candidato do PT, % do eleitorado dessas UFs e % dos votos válidos do candidato do PT. 1994 e 1998 foram decididas no 1º turno.',
+ g_al:'Área, eleitorado e votos do candidato do PT por eleição',g_area:'Área',g_eleit:'Eleitorado',g_vot:'Votos válidos',
+ tab_t:'Estado por estado',th_uf:'UF',th_pp:'Cand. PT %',th_pd:'Adversário %',th_m:'Margem (p.p.)',th_s:'Saldo de votos',th_el:'Eleitorado',
+ tab_n:'{pt} (PT) x {adv}, 2º turno de {ano}. Clique no cabeçalho para ordenar.',
+ k1:'do território nas UFs vencidas pelo candidato do PT',k2:'do eleitorado vive nessas UFs',k3:'dos votos válidos foram para {pt}',k4:'de saldo nacional para {quem} (soma das UFs)',
+ tip_m:'Margem',tip_s:'Saldo',tip_el:'Eleitorado',para_pt:'para o PT',para_adv:'para o adversário',tip_mud:'Mudança desde {p}',a_favor_pt:'a favor do PT',a_favor_adv:'a favor do adversário',
+ l_saldo_pt:'Saldo para {pt}',l_saldo_adv:'Saldo para {adv}',l_saldo_n:'Altura = saldo de votos da UF. Escala igual em todos os anos.',
+ l_votos:'Votos de {x}',l_lados_n:'Duas colunas por UF, altura = votos.',
+ l_mud_pt:'Saldo cresceu a favor do PT',l_mud_adv:'Saldo cresceu a favor do adversário',l_mud_n:'Comparação com {p}.',l_mud_none:'1989 não tem eleição anterior para comparar.',
+ l_pri:'Cor e altura = margem no 2º turno (p.p.): quanto mais alto, maior a vantagem de quem venceu na UF.',
+ l_marg:'Margem no 2º turno (p.p.)',l_dor:'Área do círculo = eleitorado apto.',l_coro:'Negativo: adversário vence.',a:'a',
+ erro:'Não foi possível carregar os dados',
+ passos:[
+ ['Um país, dois relevos','Em 2026 Lula venceu Flávio Bolsonaro por 4,4 milhões de votos. A cor pinta 60% do território de vermelho, mas os estados vencidos por Lula reúnem só 44% do eleitorado. O relevo mostra de onde o saldo realmente veio.'],
+ ['A Bahia sozinha','A Bahia é o pico mais alto do mapa: 3,9 milhões de votos de saldo para Lula em 2026, quase o saldo nacional inteiro (4,4 milhões). Em 2022 foi a mesma coisa: 3,7 milhões num saldo nacional de 2,1 milhões.'],
+ ['A cordilheira do Nordeste','Os nove estados do Nordeste somaram 13,7 milhões de votos de saldo para o candidato do PT em 2026. Ceará e Pernambuco passaram de 2,2 milhões cada.'],
+ ['O contrapeso do Sul e Sudeste','São Paulo (2,0 milhões), Santa Catarina (1,8 milhão) e Paraná (1,7 milhão) formam o bloco azul. Juntos, devolvem ao adversário mais de 5,5 milhões de votos.'],
+ ['O que mudou desde 2022','O saldo nacional dobrou, de 2,1 para 4,4 milhões. As maiores viradas a favor de Lula vieram de São Paulo (+677 mil), Rio de Janeiro (+644 mil) e Pernambuco (+443 mil). O Rio Grande do Sul foi na direção contrária (−208 mil).'],
+ ['2018, o pico de São Paulo','O maior pico de toda a série é azul: São Paulo deu a Jair Bolsonaro 8,1 milhões de votos de saldo sobre Fernando Haddad. O segundo maior também é paulista: 6,8 milhões para Aécio Neves em 2014.'],
+ ['1989, o mapa invertido','Na primeira eleição direta, os picos de Lula estavam no Rio de Janeiro (3,3 milhões) e no Rio Grande do Sul (1,8 milhão). O Nordeste deu saldo a Fernando Collor. A geografia do voto petista mudou de lugar.'],
+ ['O mesmo voto, pintado por área','No coroplético, a cor cobre o território. Amazonas e Pará pesam muito na imagem e pouco nas urnas; São Paulo, o contrário. Compare com o Dorling e o relevo usando os botões no alto.'],
+ ['Agora explore','Escolha a eleição, a técnica e a variável no alto. Passe o mouse sobre um estado para ver os números. Role o scroll do mouse para aproximar e use o botão direito ou Ctrl + arrastar para girar. O botão Metodologia explica cada opção.']],
+ met:`<p>Os dados são os resultados oficiais do 2º turno da eleição presidencial por unidade da federação, do Tribunal Superior Eleitoral (TSE), de 1989 a 2026. O site compara sempre o candidato do PT com o seu adversário no 2º turno.</p>
+<h3>Três ângulos sobre a mesma eleição</h3>
+<div class="mgrid">
+<div><h4>Saldo</h4><p>Diferença entre os votos do candidato do PT e os do adversário em cada estado. Vermelho quando o PT tem mais votos, azul quando o adversário tem; a altura é o tamanho da vantagem. A soma dos saldos de todos os estados é o saldo nacional. Mostra o resultado líquido.</p></div>
+<div><h4>Votos de cada lado</h4><p>Duas colunas por estado: a vermelha com os votos do candidato do PT e a azul com os do adversário. Mostra o volume bruto e o peso de cada estado, inclusive onde a disputa foi equilibrada e o saldo ficou pequeno.</p></div>
+<div><h4>Mudança</h4><p>Saldo deste ano menos o saldo da eleição de 2º turno anterior. Vermelho quando o saldo se moveu a favor do PT, azul quando se moveu a favor do adversário. A cor mostra a direção da mudança, não quem venceu. Mostra a tendência entre eleições.</p></div>
+</div>
+<h3>Quatro técnicas de mapa</h3>
+<div class="mgrid">
+<div><h4>Relevo 3D</h4><dl><dt>O que é</dt><dd>Sobre o centro de cada estado sobe uma coluna cuja altura mostra uma quantidade de votos: saldo, votos de cada lado ou mudança.</dd><dt>Vantagem</dt><dd>A altura é o canal visual que o olho compara com mais precisão. Mostra de onde vêm os votos, sem a distorção da área.</dd><dt>Limitação</dt><dd>Colunas altas escondem as que estão atrás; é preciso girar o mapa.</dd></dl></div>
+<div><h4>Coroplético</h4><dl><dt>O que é</dt><dd>O mapa tradicional: cada estado é pintado conforme a margem de vitória em pontos percentuais.</dd><dt>Vantagem</dt><dd>Leitura imediata e familiar; mostra bem os padrões regionais e onde a disputa foi equilibrada.</dd><dt>Limitação</dt><dd>A área domina a percepção: estados grandes e pouco povoados parecem mais importantes do que são nas urnas.</dd></dl></div>
+<div><h4>Dorling</h4><dl><dt>O que é</dt><dd>Cada estado vira um círculo com área proporcional ao eleitorado apto, colorido pela margem e deslocado só o necessário para não sobrepor os outros.</dd><dt>Vantagem</dt><dd>Corrige a distorção do coroplético: cada eleitor pesa igual na imagem.</dd><dt>Limitação</dt><dd>A geografia fica aproximada; é preciso conhecer o mapa para reconhecer os estados.</dd></dl></div>
+<div><h4>Prismas 3D</h4><dl><dt>O que é</dt><dd>O contorno de cada estado é erguido como um bloco; cor e altura mostram a mesma variável, a margem em pontos percentuais. O botão Animar percorre as eleições.</dd><dt>Vantagem</dt><dd>Reforça a intensidade da vitória com duas pistas e mantém o desenho real do território; com a animação, é a melhor técnica para ver mudanças no tempo.</dd><dt>Limitação</dt><dd>Como no coroplético, o peso visual vem da área, não do eleitorado.</dd></dl></div>
+</div>
+<h3>Como combinar</h3>
+<p>O coroplético e os prismas mostram onde cada lado venceu e com que força; o Dorling mostra quanto isso pesa em eleitores; o relevo mostra quantos votos cada estado entregou. Nenhuma técnica é completa sozinha.</p>
+<h3>Navegação</h3>
+<p>Arraste para mover o mapa, role o scroll do mouse sobre ele para aproximar ou afastar e use o botão direito (ou Ctrl + arrastar) para girar e inclinar. As setas do teclado avançam e voltam a história. Para rolar a página, passe o mouse fora do mapa.</p>
+<h3>Notas</h3>
+<p>Os votos do exterior não entram nas somas; por isso o saldo nacional difere em poucos milhares de votos do total oficial. 1994 e 1998 foram decididas no 1º turno e não fazem parte da série. Agrupar candidatos de eleições diferentes como "candidato do PT" e "adversário" é uma escolha analítica. Os dados são agregados por estado e não indicam como votaram eleitores individualmente.</p>
+<p class="note">Elaboração: Luiz Antonio de Almeida Melo (ORCID 0009-0003-7012-7613). Fonte: TSE. Visualização com deck.gl.</p>`},
+
+en:{loc:'en-US',mi:'M',mil:'K',de:'of',
+ titulo:'The Vote Landscape',subtitulo:'Each state raises a column as tall as the net vote it delivered in the presidential runoff. Brazil, 1989 to 2026.',
+ metodologia:'Methodology',fechar:'Close',mapa:'Interactive 3D map',tec:'Technique',modo:'Relief variable',eleicao:'Election',
+ t_relevo:'3D Relief',t_coro:'Choropleth',t_dorling:'Dorling',t_prismas:'3D Prisms',
+ m_saldo:'Net votes',m_lados:'Votes per side',m_mudanca:'Change',
+ animar:'▶ Play',pausar:'❚❚ Pause',animar_al:'Animate the election series',proximo:'Next →',inicio:'Start',anterior_al:'Previous step',
+ k_intro:'One election, three readings: the territory the map paints, the electorate living in those states, and the actual votes.',
+ g_nota:'Lines: % of the country\'s area in states won by the PT candidate, % of the electorate in those states, and % of valid votes for the PT candidate. 1994 and 1998 were decided in the first round.',
+ g_al:'Area, electorate and votes of the PT candidate by election',g_area:'Area',g_eleit:'Electorate',g_vot:'Valid votes',
+ tab_t:'State by state',th_uf:'State',th_pp:'PT cand. %',th_pd:'Opponent %',th_m:'Margin (pp)',th_s:'Net votes',th_el:'Electorate',
+ tab_n:'{pt} (PT) vs {adv}, {ano} runoff. Click a header to sort.',
+ k1:'of the territory lies in states won by the PT candidate',k2:'of the electorate lives in those states',k3:'of valid votes went to {pt}',k4:'national net votes for {quem} (sum of states)',
+ tip_m:'Margin',tip_s:'Net votes',tip_el:'Electorate',para_pt:'for PT',para_adv:'for the opponent',tip_mud:'Change since {p}',a_favor_pt:'toward PT',a_favor_adv:'toward the opponent',
+ l_saldo_pt:'Net votes for {pt}',l_saldo_adv:'Net votes for {adv}',l_saldo_n:'Height = state net votes. Same scale in every year.',
+ l_votos:'Votes for {x}',l_lados_n:'Two columns per state, height = votes.',
+ l_mud_pt:'Net votes moved toward PT',l_mud_adv:'Net votes moved toward the opponent',l_mud_n:'Compared with {p}.',l_mud_none:'1989 has no earlier election to compare with.',
+ l_pri:'Colour and height = runoff margin (pp): the taller, the larger the winner\'s lead in the state.',
+ l_marg:'Runoff margin (pp)',l_dor:'Circle area = registered voters.',l_coro:'Negative: opponent wins.',a:'to',
+ erro:'The data could not be loaded',
+ passos:[
+ ['One country, two landscapes','In 2026 Lula beat Flávio Bolsonaro by 4.4 million votes. Colour paints 60% of the territory red, but the states Lula won hold only 44% of the electorate. The relief shows where the margin really came from.'],
+ ['Bahia on its own','Bahia is the tallest peak on the map: a net 3.9 million votes for Lula in 2026, almost the entire national margin (4.4 million). 2022 looked the same: 3.7 million within a national margin of 2.1 million.'],
+ ['The Northeast range','The nine Northeastern states gave the PT candidate a net 13.7 million votes in 2026. Ceará and Pernambuco each passed 2.2 million.'],
+ ['The South and Southeast counterweight','São Paulo (2.0 million), Santa Catarina (1.8 million) and Paraná (1.7 million) form the blue bloc. Together they hand the opponent more than 5.5 million net votes.'],
+ ['What changed since 2022','The national margin doubled, from 2.1 to 4.4 million. The largest shifts toward Lula came from São Paulo (+677K), Rio de Janeiro (+644K) and Pernambuco (+443K). Rio Grande do Sul moved the other way (−208K).'],
+ ['2018, the São Paulo peak','The tallest peak in the whole series is blue: São Paulo gave Jair Bolsonaro a net 8.1 million votes over Fernando Haddad. The second largest is also from São Paulo: 6.8 million for Aécio Neves in 2014.'],
+ ['1989, the inverted map','In the first direct election, Lula\'s peaks were in Rio de Janeiro (3.3 million) and Rio Grande do Sul (1.8 million). The Northeast gave its margin to Fernando Collor. The geography of the PT vote has moved.'],
+ ['The same vote, painted by area','In the choropleth, colour covers territory. Amazonas and Pará weigh a lot in the picture and little at the ballot box; São Paulo is the opposite. Compare with Dorling and the relief using the buttons above.'],
+ ['Now explore','Choose the election, technique and variable above. Hover over a state to see the numbers. Scroll to zoom and use the right button or Ctrl + drag to rotate. The Methodology button explains each option.']],
+ met:`<p>The data are the official presidential runoff results by state from Brazil's Superior Electoral Court (TSE), 1989 to 2026. The site always compares the PT (Workers' Party) candidate with the runoff opponent.</p>
+<h3>Three angles on the same election</h3>
+<div class="mgrid">
+<div><h4>Net votes</h4><p>The difference between the PT candidate's votes and the opponent's votes in each state. Red when PT has more votes, blue when the opponent does; height is the size of the lead. The net votes of all states add up to the national margin. It shows the net result.</p></div>
+<div><h4>Votes per side</h4><p>Two columns per state: red for the PT candidate's votes and blue for the opponent's. It shows raw volume and the weight of each state, including close races where the net margin is small.</p></div>
+<div><h4>Change</h4><p>This year's net votes minus those of the previous runoff. Red when the margin moved toward PT, blue when it moved toward the opponent. Colour shows the direction of change, not who won. It shows the trend between elections.</p></div>
+</div>
+<h3>Four map techniques</h3>
+<div class="mgrid">
+<div><h4>3D Relief</h4><dl><dt>What it is</dt><dd>A column rises over the centre of each state; its height shows a number of votes: net votes, votes per side or change.</dd><dt>Strength</dt><dd>Height is the visual channel the eye compares most accurately. It shows where the votes come from, free of area distortion.</dd><dt>Limitation</dt><dd>Tall columns hide those behind them; the map needs rotating.</dd></dl></div>
+<div><h4>Choropleth</h4><dl><dt>What it is</dt><dd>The traditional map: each state is coloured by its winning margin in percentage points.</dd><dt>Strength</dt><dd>Familiar and immediate; shows regional patterns and close races well.</dd><dt>Limitation</dt><dd>Area dominates perception: large, sparsely populated states look more important than they are at the ballot box.</dd></dl></div>
+<div><h4>Dorling</h4><dl><dt>What it is</dt><dd>Each state becomes a circle whose area is proportional to registered voters, coloured by margin and shifted only as needed to avoid overlap.</dd><dt>Strength</dt><dd>Corrects the choropleth's distortion: every voter weighs the same in the picture.</dd><dt>Limitation</dt><dd>Geography becomes approximate; you need to know the map to recognise the states.</dd></dl></div>
+<div><h4>3D Prisms</h4><dl><dt>What it is</dt><dd>Each state's outline is raised as a block; colour and height show the same variable, the margin in percentage points. The Play button runs through the elections.</dd><dt>Strength</dt><dd>Reinforces the strength of victory with two cues and keeps the real shape of the territory; with animation, it is the best technique for change over time.</dd><dt>Limitation</dt><dd>As with the choropleth, visual weight comes from area, not from the electorate.</dd></dl></div>
+</div>
+<h3>How to combine them</h3>
+<p>The choropleth and prisms show where each side won and how strongly; Dorling shows how much that weighs in voters; the relief shows how many votes each state delivered. No technique is complete on its own.</p>
+<h3>Navigation</h3>
+<p>Drag to move the map, scroll over it to zoom in or out, and use the right mouse button (or Ctrl + drag) to rotate and tilt. Arrow keys move the story forward and back. To scroll the page, move the pointer off the map.</p>
+<h3>Notes</h3>
+<p>Votes cast abroad are excluded, so the national margin differs by a few thousand votes from the official total. 1994 and 1998 were decided in the first round and are not part of the series. Grouping candidates from different elections as "PT candidate" and "opponent" is an analytical choice. The data are aggregated by state and do not show how individual voters voted.</p>
+<p class="note">Author: Luiz Antonio de Almeida Melo (ORCID 0009-0003-7012-7613). Source: TSE. Built with deck.gl.</p>`},
+
+pl:{loc:'pl-PL',mi:'mln',mil:'tys.',de:'z',
+ titulo:'Krajobraz głosów',subtitulo:'Każdy stan wznosi kolumnę tak wysoką, jak przewaga głosów, którą dał w drugiej turze wyborów prezydenckich. Brazylia, 1989–2026.',
+ metodologia:'Metodologia',fechar:'Zamknij',mapa:'Interaktywna mapa 3D',tec:'Technika',modo:'Zmienna reliefu',eleicao:'Wybory',
+ t_relevo:'Relief 3D',t_coro:'Kartogram',t_dorling:'Dorling',t_prismas:'Pryzmaty 3D',
+ m_saldo:'Przewaga',m_lados:'Głosy obu stron',m_mudanca:'Zmiana',
+ animar:'▶ Animuj',pausar:'❚❚ Pauza',animar_al:'Animuj serię wyborów',proximo:'Dalej →',inicio:'Początek',anterior_al:'Poprzedni krok',
+ k_intro:'Te same wybory, trzy odczytania: terytorium, które maluje mapa, wyborcy mieszkający w tych stanach i faktyczne głosy.',
+ g_nota:'Linie: % powierzchni kraju w stanach wygranych przez kandydata PT, % uprawnionych w tych stanach oraz % ważnych głosów kandydata PT. Wybory z 1994 i 1998 roku rozstrzygnęły się w pierwszej turze.',
+ g_al:'Powierzchnia, elektorat i głosy kandydata PT w kolejnych wyborach',g_area:'Powierzchnia',g_eleit:'Elektorat',g_vot:'Ważne głosy',
+ tab_t:'Stan po stanie',th_uf:'Stan',th_pp:'Kand. PT %',th_pd:'Przeciwnik %',th_m:'Margines (p.p.)',th_s:'Przewaga głosów',th_el:'Uprawnieni',
+ tab_n:'{pt} (PT) vs {adv}, druga tura {ano}. Kliknij nagłówek, aby sortować.',
+ k1:'terytorium leży w stanach wygranych przez kandydata PT',k2:'uprawnionych mieszka w tych stanach',k3:'ważnych głosów otrzymał {pt}',k4:'krajowej przewagi dla: {quem} (suma stanów)',
+ tip_m:'Margines',tip_s:'Przewaga',tip_el:'Uprawnieni',para_pt:'dla PT',para_adv:'dla przeciwnika',tip_mud:'Zmiana od {p}',a_favor_pt:'na korzyść PT',a_favor_adv:'na korzyść przeciwnika',
+ l_saldo_pt:'Przewaga: {pt}',l_saldo_adv:'Przewaga: {adv}',l_saldo_n:'Wysokość = przewaga głosów w stanie. Ta sama skala we wszystkich latach.',
+ l_votos:'Głosy: {x}',l_lados_n:'Dwie kolumny na stan, wysokość = głosy.',
+ l_mud_pt:'Przewaga przesunęła się na korzyść PT',l_mud_adv:'Przewaga przesunęła się na korzyść przeciwnika',l_mud_n:'W porównaniu z {p}.',l_mud_none:'Dla 1989 roku nie ma wcześniejszych wyborów do porównania.',
+ l_pri:'Kolor i wysokość = margines w drugiej turze (p.p.): im wyżej, tym większa przewaga zwycięzcy w stanie.',
+ l_marg:'Margines w drugiej turze (p.p.)',l_dor:'Pole koła = liczba uprawnionych.',l_coro:'Wartość ujemna: wygrywa przeciwnik.',a:'do',
+ erro:'Nie udało się wczytać danych',
+ passos:[
+ ['Jeden kraj, dwa krajobrazy','W 2026 roku Lula pokonał Flávio Bolsonaro przewagą 4,4 mln głosów. Kolor maluje na czerwono 60% terytorium, ale stany wygrane przez Lulę skupiają tylko 44% elektoratu. Relief pokazuje, skąd naprawdę wzięła się przewaga.'],
+ ['Bahia w pojedynkę','Bahia to najwyższy szczyt na mapie: 3,9 mln głosów przewagi dla Luli w 2026 roku, prawie cała przewaga krajowa (4,4 mln). W 2022 roku było podobnie: 3,7 mln przy krajowej przewadze 2,1 mln.'],
+ ['Pasmo Północnego Wschodu','Dziewięć stanów Północnego Wschodu dało kandydatowi PT w 2026 roku 13,7 mln głosów przewagi. Ceará i Pernambuco przekroczyły po 2,2 mln.'],
+ ['Przeciwwaga Południa i Południowego Wschodu','São Paulo (2,0 mln), Santa Catarina (1,8 mln) i Paraná (1,7 mln) tworzą niebieski blok. Razem dają przeciwnikowi ponad 5,5 mln głosów przewagi.'],
+ ['Co zmieniło się od 2022 roku','Krajowa przewaga podwoiła się, z 2,1 do 4,4 mln. Największe przesunięcia na korzyść Luli przyniosły São Paulo (+677 tys.), Rio de Janeiro (+644 tys.) i Pernambuco (+443 tys.). Rio Grande do Sul poszło w przeciwną stronę (−208 tys.).'],
+ ['2018, szczyt São Paulo','Najwyższy szczyt całej serii jest niebieski: São Paulo dało Jairowi Bolsonaro 8,1 mln głosów przewagi nad Fernando Haddadem. Drugi co do wielkości również pochodzi z São Paulo: 6,8 mln dla Aécio Nevesa w 2014 roku.'],
+ ['1989, odwrócona mapa','W pierwszych wyborach bezpośrednich szczyty Luli znajdowały się w Rio de Janeiro (3,3 mln) i Rio Grande do Sul (1,8 mln). Północny Wschód dał przewagę Fernando Collorowi. Geografia głosów PT przesunęła się.'],
+ ['Te same głosy, malowane powierzchnią','Na kartogramie kolor pokrywa terytorium. Amazonas i Pará ważą dużo na obrazie, a mało przy urnach; São Paulo odwrotnie. Porównaj z Dorlingiem i reliefem za pomocą przycisków u góry.'],
+ ['Teraz eksploruj','Wybierz wybory, technikę i zmienną u góry. Najedź na stan, aby zobaczyć liczby. Przybliżaj kółkiem myszy, obracaj prawym przyciskiem lub Ctrl + przeciągnij. Przycisk Metodologia wyjaśnia każdą opcję.']],
+ met:`<p>Dane to oficjalne wyniki drugiej tury wyborów prezydenckich według stanów, opublikowane przez brazylijski Najwyższy Sąd Wyborczy (TSE), za lata 1989–2026. Strona zawsze porównuje kandydata PT (Partii Pracujących) z jego przeciwnikiem w drugiej turze.</p>
+<h3>Trzy spojrzenia na te same wybory</h3>
+<div class="mgrid">
+<div><h4>Przewaga</h4><p>Różnica między głosami kandydata PT a głosami przeciwnika w każdym stanie. Czerwony, gdy PT ma więcej głosów, niebieski, gdy przeciwnik; wysokość to wielkość przewagi. Suma przewag wszystkich stanów daje przewagę krajową. Pokazuje wynik netto.</p></div>
+<div><h4>Głosy obu stron</h4><p>Dwie kolumny na stan: czerwona z głosami kandydata PT i niebieska z głosami przeciwnika. Pokazuje wolumen brutto i wagę każdego stanu, także tam, gdzie rywalizacja była wyrównana, a przewaga mała.</p></div>
+<div><h4>Zmiana</h4><p>Przewaga z danego roku minus przewaga z poprzedniej drugiej tury. Czerwony, gdy przewaga przesunęła się na korzyść PT, niebieski, gdy na korzyść przeciwnika. Kolor pokazuje kierunek zmiany, a nie zwycięzcę. Pokazuje trend między wyborami.</p></div>
+</div>
+<h3>Cztery techniki kartograficzne</h3>
+<div class="mgrid">
+<div><h4>Relief 3D</h4><dl><dt>Czym jest</dt><dd>Nad środkiem każdego stanu wznosi się kolumna, której wysokość pokazuje liczbę głosów: przewagę, głosy obu stron lub zmianę.</dd><dt>Zaleta</dt><dd>Wysokość to kanał wizualny, który oko porównuje najdokładniej. Pokazuje, skąd pochodzą głosy, bez zniekształcenia przez powierzchnię.</dd><dt>Ograniczenie</dt><dd>Wysokie kolumny zasłaniają te za nimi; mapę trzeba obracać.</dd></dl></div>
+<div><h4>Kartogram</h4><dl><dt>Czym jest</dt><dd>Tradycyjna mapa: każdy stan jest zabarwiony według marginesu zwycięstwa w punktach procentowych.</dd><dt>Zaleta</dt><dd>Znany i natychmiast czytelny; dobrze pokazuje wzorce regionalne i wyrównane rywalizacje.</dd><dt>Ograniczenie</dt><dd>Powierzchnia dominuje percepcję: duże, słabo zaludnione stany wyglądają na ważniejsze, niż są przy urnach.</dd></dl></div>
+<div><h4>Dorling</h4><dl><dt>Czym jest</dt><dd>Każdy stan staje się kołem o polu proporcjonalnym do liczby uprawnionych, zabarwionym według marginesu i przesuniętym tylko tyle, by nie nachodzić na inne.</dd><dt>Zaleta</dt><dd>Koryguje zniekształcenie kartogramu: każdy wyborca waży na obrazie tyle samo.</dd><dt>Ograniczenie</dt><dd>Geografia staje się przybliżona; trzeba znać mapę, by rozpoznać stany.</dd></dl></div>
+<div><h4>Pryzmaty 3D</h4><dl><dt>Czym jest</dt><dd>Kontur każdego stanu jest podniesiony jak blok; kolor i wysokość pokazują tę samą zmienną, margines w punktach procentowych. Przycisk Animuj przechodzi przez kolejne wybory.</dd><dt>Zaleta</dt><dd>Wzmacnia siłę zwycięstwa dwiema wskazówkami i zachowuje rzeczywisty kształt terytorium; z animacją to najlepsza technika do obserwacji zmian w czasie.</dd><dt>Ograniczenie</dt><dd>Jak w kartogramie, waga wizualna wynika z powierzchni, a nie z liczby wyborców.</dd></dl></div>
+</div>
+<h3>Jak je łączyć</h3>
+<p>Kartogram i pryzmaty pokazują, gdzie każda strona wygrała i jak wyraźnie; Dorling pokazuje, ile to waży w wyborcach; relief pokazuje, ile głosów dał każdy stan. Żadna technika nie jest kompletna sama w sobie.</p>
+<h3>Nawigacja</h3>
+<p>Przeciągnij, aby przesunąć mapę, przewiń kółkiem nad mapą, aby przybliżyć lub oddalić, i użyj prawego przycisku (lub Ctrl + przeciągnij), aby obracać i pochylać. Strzałki na klawiaturze przesuwają opowieść do przodu i do tyłu. Aby przewinąć stronę, przesuń kursor poza mapę.</p>
+<h3>Uwagi</h3>
+<p>Głosy oddane za granicą nie są wliczane, dlatego przewaga krajowa różni się o kilka tysięcy głosów od oficjalnej sumy. Wybory z 1994 i 1998 roku rozstrzygnęły się w pierwszej turze i nie należą do serii. Grupowanie kandydatów z różnych wyborów jako „kandydat PT” i „przeciwnik” jest wyborem analitycznym. Dane są zagregowane według stanów i nie pokazują, jak głosowali poszczególni wyborcy.</p>
+<p class="note">Autor: Luiz Antonio de Almeida Melo (ORCID 0009-0003-7012-7613). Źródło: TSE. Wizualizacja: deck.gl.</p>`}};
+
+let L='pt';
+try{const s=localStorage.getItem('relevo-lang');if(TX[s])L=s}catch(e){}
+const T=k=>TX[L][k];
+const t=(k,v={})=>String(T(k)).replace(/\{(\w+)\}/g,(m,x)=>v[x]??'');
+const fmtN=n=>new Intl.NumberFormat(T('loc')).format(n);
+const f1=n=>n.toLocaleString(T('loc'),{minimumFractionDigits:1,maximumFractionDigits:1});
+const pct=n=>n.toLocaleString(T('loc'),{maximumFractionDigits:2});
+const mi=n=>{const a=Math.abs(n);return a>=1e6?f1(a/1e6)+' '+T('mi'):fmtN(Math.round(a/1e3))+' '+T('mil')};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
 const RED=[229,72,77],BLUE=[47,127,224];
 const CL=[[-1e9,-30,[47,127,224]],[-30,-15,[110,165,232]],[-15,-5,[173,204,242]],[-5,5,[226,228,232]],[5,15,[242,178,178]],[15,30,[236,122,124]],[30,1e9,[229,72,77]]];
-const CLT=['< -30','-30 a -15','-15 a -5','-5 a 5','5 a 15','15 a 30','> 30'];
+const CLT=()=>[`< -30`,`-30 ${T('a')} -15`,`-15 ${T('a')} -5`,`-5 ${T('a')} 5`,`5 ${T('a')} 15`,`15 ${T('a')} 30`,`> 30`];
+const CLS=['< -30','-30/-15','-15/-5','-5/5','5/15','15/30','> 30'];
 const classe=m=>CL.find(c=>m>=c[0]&&m<c[1])[2];
 const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cur=null,D,ANOS,st={tec:'relevo',modo:'saldo',ano:'2026',passo:0},deckgl,sortK='s',sortD=-1;
 const ESC={saldo:1.7e-1,lados:8e-2,mudanca:3.5e-1,prisma:6500};
-const tres=t=>t==='relevo'||t==='prismas';
+const tres=x=>x==='relevo'||x==='prismas';
 let timer=null;
 
 const VIEW={brasil:{longitude:-48,latitude:-16,zoom:3.95,pitch:52,bearing:-8},
@@ -16547,20 +16720,13 @@ const VIEW={brasil:{longitude:-48,latitude:-16,zoom:3.95,pitch:52,bearing:-8},
   prisma:{longitude:-45.5,latitude:-15.5,zoom:3.45,pitch:42,bearing:-6},
   plano:{longitude:-52,latitude:-15,zoom:3.8,pitch:0,bearing:0}};
 const PASSOS=[
- {t:'Um país, dois relevos',p:'Em 2026 Lula venceu Flávio Bolsonaro por 4,4 milhões de votos. A cor pinta 60% do território de vermelho, mas os estados vencidos por Lula reúnem só 44% do eleitorado. O relevo mostra de onde o saldo realmente veio.',s:{tec:'relevo',modo:'saldo',ano:'2026'},v:'brasil'},
- {t:'A Bahia sozinha',p:'A Bahia é o pico mais alto do mapa: 3,9 milhões de votos de saldo para Lula em 2026, quase o saldo nacional inteiro (4,4 milhões). Em 2022 foi a mesma coisa: 3,7 milhões num saldo nacional de 2,1 milhões.',s:{tec:'relevo',modo:'saldo',ano:'2026'},v:'ba'},
- {t:'A cordilheira do Nordeste',p:'Os nove estados do Nordeste somaram 13,7 milhões de votos de saldo para o candidato do PT em 2026. Ceará e Pernambuco passaram de 2,2 milhões cada.',s:{tec:'relevo',modo:'saldo',ano:'2026'},v:'ne'},
- {t:'O contrapeso do Sul e Sudeste',p:'São Paulo (2,0 milhões), Santa Catarina (1,8 milhão) e Paraná (1,7 milhão) formam o bloco azul. Juntos, devolvem ao adversário mais de 5,5 milhões de votos.',s:{tec:'relevo',modo:'saldo',ano:'2026'},v:'sul'},
- {t:'O que mudou desde 2022',p:'O saldo nacional dobrou, de 2,1 para 4,4 milhões. As maiores viradas a favor de Lula vieram de São Paulo (+677 mil), Rio de Janeiro (+644 mil) e Pernambuco (+443 mil). O Rio Grande do Sul foi na direção contrária (−208 mil).',s:{tec:'relevo',modo:'mudanca',ano:'2026'},v:'brasil'},
- {t:'2018, o pico de São Paulo',p:'O maior pico de toda a série é azul: São Paulo deu a Jair Bolsonaro 8,1 milhões de votos de saldo sobre Fernando Haddad. É o maior saldo estadual da série. O segundo maior também é paulista: 6,8 milhões para Aécio Neves em 2014.',s:{tec:'relevo',modo:'saldo',ano:'2018'},v:'sul'},
- {t:'1989, o mapa invertido',p:'Na primeira eleição direta, os picos de Lula estavam no Rio de Janeiro (3,3 milhões) e no Rio Grande do Sul (1,8 milhão). O Nordeste deu saldo a Fernando Collor. A geografia do voto petista mudou de lugar.',s:{tec:'relevo',modo:'saldo',ano:'1989'},v:'brasil'},
- {t:'O mesmo voto, pintado por área',p:'No coroplético, a cor cobre o território. Amazonas e Pará pesam muito na imagem e pouco nas urnas; São Paulo, o contrário. Compare com o Dorling e o relevo usando os botões no alto.',s:{tec:'coropletico',modo:'saldo',ano:'2026'},v:'plano'},
- {t:'Agora explore',p:'Escolha a eleição, a técnica e a variável no alto. Passe o mouse sobre um estado para ver os números. Role o scroll do mouse para aproximar e use o botão direito ou Ctrl + arrastar para girar.',s:null,v:null}];
+ {s:{tec:'relevo',modo:'saldo',ano:'2026'},v:'brasil'},{s:{tec:'relevo',modo:'saldo',ano:'2026'},v:'ba'},{s:{tec:'relevo',modo:'saldo',ano:'2026'},v:'ne'},
+ {s:{tec:'relevo',modo:'saldo',ano:'2026'},v:'sul'},{s:{tec:'relevo',modo:'mudanca',ano:'2026'},v:'brasil'},{s:{tec:'relevo',modo:'saldo',ano:'2018'},v:'sul'},
+ {s:{tec:'relevo',modo:'saldo',ano:'1989'},v:'brasil'},{s:{tec:'coropletico',modo:'saldo',ano:'2026'},v:'plano'},{s:null,v:null}];
 
-const tema=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const tema=()=>{const x=document.documentElement.dataset.theme;return x?x==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 const terra=()=>tema()?[38,43,50]:[226,229,233];
 const borda=()=>tema()?[70,78,88]:[255,255,255];
-
 function anterior(a){const ks=Object.keys(ANOS);const i=ks.indexOf(a);return i>0?ks[i-1]:null}
 
 function colunas(){
@@ -16568,65 +16734,68 @@ function colunas(){
   for(const [uf,r] of Object.entries(A.rows)){
     const c=D.centro[uf];
     if(st.modo==='saldo') out.push({uf,pos:c,h:Math.abs(r.s)*ESC.saldo,col:r.s>0?RED:BLUE,v:r.s});
-    else if(st.modo==='lados'){out.push({uf,pos:[c[0]-.32,c[1]],h:r.vp*ESC.lados,col:RED,v:r.vp,lado:'pt'});out.push({uf,pos:[c[0]+.32,c[1]],h:r.vd*ESC.lados,col:BLUE,v:r.vd,lado:'adv'})}
+    else if(st.modo==='lados'){out.push({uf,pos:[c[0]-.32,c[1]],h:r.vp*ESC.lados,col:RED,v:r.vp});out.push({uf,pos:[c[0]+.32,c[1]],h:r.vd*ESC.lados,col:BLUE,v:r.vd})}
     else{const p=anterior(st.ano);if(!p)continue;const d=r.s-ANOS[p].rows[uf].s;out.push({uf,pos:c,h:Math.abs(d)*ESC.mudanca,col:d>0?RED:BLUE,v:d})}
   }
   return out;
 }
 
 function camadas(){
-  const A=ANOS[st.ano],L=[];
+  const A=ANOS[st.ano],Ls=[];
   const geoFill=f=>(st.tec==='coropletico'||st.tec==='prismas')?[...classe(A.rows[f.properties.uf].m),255]:[...terra(),255];
   if(st.tec==='prismas'){
-    L.push(new deck.GeoJsonLayer({id:'pri',data:D.geo,filled:true,stroked:false,extruded:true,wireframe:false,getFillColor:geoFill,
+    Ls.push(new deck.GeoJsonLayer({id:'pri',data:D.geo,filled:true,stroked:false,extruded:true,wireframe:false,getFillColor:geoFill,
       getElevation:f=>Math.abs(A.rows[f.properties.uf].m)*ESC.prisma,material:{ambient:.5,diffuse:.65,shininess:24},pickable:true,
       updateTriggers:{getFillColor:[st.ano,st.tec],getElevation:[st.ano]},transitions:reduz?{}:{getElevation:{duration:900},getFillColor:{duration:700}}}));
-    L.push(new deck.TextLayer({id:'priT',data:D.geo.features,getPosition:f=>{const u=f.properties.uf,c=D.centro[u];return[c[0],c[1],Math.abs(A.rows[u].m)*ESC.prisma+30000]},getText:f=>f.properties.uf,
+    Ls.push(new deck.TextLayer({id:'priT',data:D.geo.features,getPosition:f=>{const u=f.properties.uf,c=D.centro[u];return[c[0],c[1],Math.abs(A.rows[u].m)*ESC.prisma+30000]},getText:f=>f.properties.uf,
       getSize:12,getColor:tema()?[238,240,243]:[16,20,24],fontFamily:'Manrope, sans-serif',fontWeight:700,billboard:true,updateTriggers:{getPosition:[st.ano],getColor:[tema()]},transitions:reduz?{}:{getPosition:{duration:900}}}));
-    return L;
+    return Ls;
   }
-  L.push(new deck.GeoJsonLayer({id:'ufs',data:D.geo,filled:true,stroked:true,getFillColor:geoFill,getLineColor:borda(),lineWidthMinPixels:1,pickable:st.tec!=='dorling',
+  Ls.push(new deck.GeoJsonLayer({id:'ufs',data:D.geo,filled:true,stroked:true,getFillColor:geoFill,getLineColor:borda(),lineWidthMinPixels:1,pickable:st.tec!=='dorling',
     updateTriggers:{getFillColor:[st.tec,st.ano,tema()],getLineColor:[tema()]},transitions:{getFillColor:reduz?0:500}}));
   if(st.tec==='relevo'){
     const cols=colunas();
-    L.push(new deck.ColumnLayer({id:'cols',data:cols,diskResolution:6,radius:st.modo==='lados'?26000:34000,extruded:true,pickable:true,
+    Ls.push(new deck.ColumnLayer({id:'cols',data:cols,diskResolution:6,radius:st.modo==='lados'?26000:34000,extruded:true,pickable:true,
       getPosition:d=>d.pos,getElevation:d=>d.h,getFillColor:d=>d.col,material:{ambient:.55,diffuse:.6,shininess:20},
       transitions:reduz?{}:{getElevation:{duration:700}},updateTriggers:{getElevation:[st.ano,st.modo],getFillColor:[st.ano,st.modo]}}));
     const top=[...cols].sort((a,b)=>b.h-a.h).slice(0,st.modo==='lados'?4:6);
-    L.push(new deck.TextLayer({id:'rot',data:top,getPosition:d=>[d.pos[0],d.pos[1],d.h+60000],getText:d=>d.uf+' '+(d.v>0&&st.modo==='mudanca'?'+':st.modo==='mudanca'?'−':'')+mi(d.v),
+    Ls.push(new deck.TextLayer({id:'rot',data:top,getPosition:d=>[d.pos[0],d.pos[1],d.h+60000],getText:d=>d.uf+' '+(st.modo==='mudanca'?(d.v>0?'+':'−'):'')+mi(d.v),
       getSize:13,getColor:tema()?[238,240,243]:[16,20,24],fontFamily:'Manrope, sans-serif',fontWeight:700,billboard:true,getTextAnchor:'middle',getAlignmentBaseline:'bottom',
-      background:true,getBackgroundColor:tema()?[16,20,24,210]:[255,255,255,215],backgroundPadding:[4,2],characterSet:'auto'}));
+      background:true,getBackgroundColor:tema()?[16,20,24,210]:[255,255,255,215],backgroundPadding:[4,2],characterSet:'auto',updateTriggers:{getText:[L,st.ano,st.modo]}}));
   }
   if(st.tec==='dorling'){
     const data=Object.entries(A.rows).map(([uf,r])=>({uf,r}));
-    L.push(new deck.ScatterplotLayer({id:'dor',data,getPosition:d=>d.r.dl,getRadius:d=>d.r.dr,radiusUnits:'meters',stroked:true,getLineColor:tema()?[16,20,24]:[255,255,255],lineWidthMinPixels:1,
+    Ls.push(new deck.ScatterplotLayer({id:'dor',data,getPosition:d=>d.r.dl,getRadius:d=>d.r.dr,radiusUnits:'meters',stroked:true,getLineColor:tema()?[16,20,24]:[255,255,255],lineWidthMinPixels:1,
       getFillColor:d=>classe(d.r.m),pickable:true,updateTriggers:{getFillColor:[st.ano],getPosition:[st.ano],getRadius:[st.ano]}}));
-    L.push(new deck.TextLayer({id:'dorT',data:data.filter(d=>d.r.dr>140000),getPosition:d=>d.r.dl,getText:d=>d.uf,getSize:12,getColor:[16,20,24],fontFamily:'Manrope, sans-serif',fontWeight:700}));
+    Ls.push(new deck.TextLayer({id:'dorT',data:data.filter(d=>d.r.dr>140000),getPosition:d=>d.r.dl,getText:d=>d.uf,getSize:12,getColor:[16,20,24],fontFamily:'Manrope, sans-serif',fontWeight:700}));
   }
-  return L;
+  return Ls;
 }
 
 function tip(info){
-  const t=$('#tip');const o=info.object;
-  if(!o){t.style.display='none';return}
+  const el=$('#tip');const o=info.object;
+  if(!o){el.style.display='none';return}
   const uf=o.uf||o.properties?.uf;const r=ANOS[st.ano].rows[uf];const A=ANOS[st.ano];
   const nome=D.geo.features.find(f=>f.properties.uf===uf).properties.nome;
   let extra='';
-  if(st.tec==='relevo'&&st.modo==='mudanca'&&anterior(st.ano)){const p=anterior(st.ano);const dv=r.s-ANOS[p].rows[uf].s;extra=`<br>Mudança desde ${p}: <b>${dv>0?'+':'−'}${mi(dv)}</b> ${dv>0?'a favor do PT':'a favor do adversário'}`}
-  t.innerHTML=`<b>${esc(nome)}</b> · ${esc(st.ano)}<br><span style="color:var(--red)">●</span> ${esc(A.pt)}: ${f1(r.pp)}%<br><span style="color:var(--blue)">●</span> ${esc(A.adv)}: ${f1(r.pd)}%<br>Margem: ${r.m>0?'+':''}${f1(r.m)} p.p.<br>Saldo: <b>${mi(r.s)}</b> ${r.s>0?'para o PT':'para o adversário'}<br>Eleitorado: ${fmt.format(r.el)}${extra}`;
-  t.style.display='block';const W=$('#stage').clientWidth;
-  t.style.left=Math.min(info.x+14,W-220)+'px';t.style.top=(info.y+14)+'px';
+  if(st.tec==='relevo'&&st.modo==='mudanca'&&anterior(st.ano)){const p=anterior(st.ano);const dv=r.s-ANOS[p].rows[uf].s;extra=`<br>${esc(t('tip_mud',{p}))}: <b>${dv>0?'+':'−'}${mi(dv)}</b> ${esc(dv>0?T('a_favor_pt'):T('a_favor_adv'))}`}
+  el.innerHTML=`<b>${esc(nome)}</b> · ${esc(st.ano)}<br><span style="color:var(--red)">●</span> ${esc(A.pt)}: ${f1(r.pp)}%<br><span style="color:var(--blue)">●</span> ${esc(A.adv)}: ${f1(r.pd)}%<br>${esc(T('tip_m'))}: ${r.m>0?'+':''}${f1(r.m)} p.p.<br>${esc(T('tip_s'))}: <b>${mi(r.s)}</b> ${esc(r.s>0?T('para_pt'):T('para_adv'))}<br>${esc(T('tip_el'))}: ${fmtN(r.el)}${extra}`;
+  el.style.display='block';const W=$('#stage').clientWidth;
+  el.style.left=Math.min(info.x+14,W-230)+'px';el.style.top=(info.y+14)+'px';
 }
 
 function legenda(){
   const A=ANOS[st.ano];let h='';
+  const sw=(c,txt)=>`<div><span class="sw" style="background:${c}"></span>${esc(txt)}</div>`;
   if(st.tec==='relevo'){
-    if(st.modo==='saldo')h=`<div><span class="sw" style="background:var(--red)"></span>Saldo para ${esc(A.pt)}</div><div><span class="sw" style="background:var(--blue)"></span>Saldo para ${esc(A.adv)}</div><div class="note">Altura = saldo de votos da UF. Escala igual em todos os anos.</div>`;
-    else if(st.modo==='lados')h=`<div><span class="sw" style="background:var(--red)"></span>Votos de ${esc(A.pt)}</div><div><span class="sw" style="background:var(--blue)"></span>Votos de ${esc(A.adv)}</div><div class="note">Duas colunas por UF, altura = votos.</div>`;
-    else{const p=anterior(st.ano);h=p?`<div><span class="sw" style="background:var(--red)"></span>Saldo cresceu a favor do PT</div><div><span class="sw" style="background:var(--blue)"></span>Saldo cresceu a favor do adversário</div><div class="note">Comparação com ${p}.</div>`:'<div class="note">1989 não tem eleição anterior para comparar.</div>'}
+    if(st.modo==='saldo')h=sw('var(--red)',t('l_saldo_pt',{pt:A.pt}))+sw('var(--blue)',t('l_saldo_adv',{adv:A.adv}))+`<div class="note">${esc(T('l_saldo_n'))}</div>`;
+    else if(st.modo==='lados')h=sw('var(--red)',t('l_votos',{x:A.pt}))+sw('var(--blue)',t('l_votos',{x:A.adv}))+`<div class="note">${esc(T('l_lados_n'))}</div>`;
+    else{const p=anterior(st.ano);h=p?sw('var(--red)',T('l_mud_pt'))+sw('var(--blue)',T('l_mud_adv'))+`<div class="note">${esc(t('l_mud_n',{p}))}</div>`:`<div class="note">${esc(T('l_mud_none'))}</div>`}
+  }else if(st.tec==='prismas'){
+    h=`<div class="note">${esc(T('l_pri'))}</div><div class="ramp">`+CL.map((c,i)=>`<span><i style="background:rgb(${c[2]})"></i>${CLS[i]}</span>`).join('')+`</div>`;
   }else{
-    if(st.tec==='prismas')h=`<div class="note">Cor e altura = margem no 2º turno (p.p.): quanto mais alto, maior a vantagem de quem venceu na UF.</div><div class="ramp">`+CL.map((c,i)=>`<span><i style="background:rgb(${c[2]})"></i>${CLT[i].replace(' a ','/')}</span>`).join('')+`</div>`;
-    else h=`<div class="note">Margem no 2º turno (p.p.)</div>`+CL.map((c,i)=>`<div><span class="sw" style="background:rgb(${c[2]})"></span>${CLT[i]}</div>`).join('')+`<div class="note">${st.tec==='dorling'?'Área do círculo = eleitorado apto.':'Negativo: adversário vence.'}</div>`;
+    const lab=CLT();
+    h=`<div class="note">${esc(T('l_marg'))}</div>`+CL.map((c,i)=>sw(`rgb(${c[2]})`,lab[i])).join('')+`<div class="note">${esc(st.tec==='dorling'?T('l_dor'):T('l_coro'))}</div>`;
   }
   $('#leg').innerHTML=h;
 }
@@ -16635,40 +16804,60 @@ function botoes(){
   for(const b of document.querySelectorAll('#tec button'))b.setAttribute('aria-pressed',b.dataset.v===st.tec);
   for(const b of document.querySelectorAll('#modo button')){b.setAttribute('aria-pressed',b.dataset.v===st.modo);b.disabled=st.tec!=='relevo'||(b.dataset.v==='mudanca'&&!anterior(st.ano))}
   for(const b of document.querySelectorAll('#anos button[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===st.ano);
+  for(const b of document.querySelectorAll('#lang button'))b.setAttribute('aria-pressed',b.dataset.l===L);
 }
 
 function kpis(){
   const A=ANOS[st.ano];
   $('#kT').textContent=`${st.ano}: ${A.pt} x ${A.adv}`;
-  const it=[['key',`${A.areaPT.toLocaleString('pt-BR')}%`,'do território nas UFs vencidas pelo candidato do PT'],['',`${A.eleitPT.toLocaleString('pt-BR')}%`,'do eleitorado vive nessas UFs'],['',`${A.votPT.toLocaleString('pt-BR')}%`,`dos votos válidos foram para ${A.pt}`],['',(A.saldo>0?'+':'−')+mi(A.saldo),`de saldo nacional para ${A.saldo>0?A.pt:A.adv} (soma das UFs)`]];
+  const it=[['key',pct(A.areaPT)+'%',T('k1')],['',pct(A.eleitPT)+'%',T('k2')],['',pct(A.votPT)+'%',t('k3',{pt:A.pt})],['',(A.saldo>0?'+':'−')+mi(A.saldo),t('k4',{quem:A.saldo>0?A.pt:A.adv})]];
   $('#kpis').innerHTML=it.map(k=>`<div class="kpi ${k[0]}"><b>${esc(k[1])}</b><span>${esc(k[2])}</span></div>`).join('');
 }
 
 function tabela(){
   const A=ANOS[st.ano];
-  $('#tN').textContent=`${A.pt} (PT) x ${A.adv}, 2º turno de ${st.ano}. Clique no cabeçalho para ordenar.`;
+  $('#tN').textContent=t('tab_n',{pt:A.pt,adv:A.adv,ano:st.ano});
   const rows=Object.entries(A.rows).map(([uf,r])=>({uf,...r})).sort((a,b)=>sortK==='uf'?a.uf.localeCompare(b.uf)*-sortD:(a[sortK]-b[sortK])*sortD);
-  $('#tab tbody').innerHTML=rows.map(r=>`<tr><td><span class="dot" style="background:${r.s>0?'var(--red)':'var(--blue)'}"></span>${esc(r.uf)}</td><td>${f1(r.pp)}</td><td>${f1(r.pd)}</td><td>${r.m>0?'+':''}${f1(r.m)}</td><td>${r.s>0?'+':'−'}${fmt.format(Math.abs(r.s))}</td><td>${fmt.format(r.el)}</td></tr>`).join('');
+  $('#tab tbody').innerHTML=rows.map(r=>`<tr><td><span class="dot" style="background:${r.s>0?'var(--red)':'var(--blue)'}"></span>${esc(r.uf)}</td><td>${f1(r.pp)}</td><td>${f1(r.pd)}</td><td>${r.m>0?'+':''}${f1(r.m)}</td><td>${r.s>0?'+':'−'}${fmtN(Math.abs(r.s))}</td><td>${fmtN(r.el)}</td></tr>`).join('');
   for(const th of document.querySelectorAll('#tab th'))th.dataset.k===sortK?th.setAttribute('aria-sort',sortD<0?'descending':'ascending'):th.removeAttribute('aria-sort');
 }
 
 const svg=$('#chart');
 function grafico(){
-  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
-  const ks=Object.keys(ANOS),m={l:40,r:W<520?44:150,t:16,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!ANOS)return;
+  const ks=Object.keys(ANOS),m={l:40,r:W<520?44:170,t:16,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
   const x=a=>m.l+(a-1989)/(2026-1989)*iw,y=v=>m.t+ih-(v/100)*ih;
-  const S=[['areaPT','Área','var(--red)',''],['eleitPT','Eleitorado','#8a2f33','6 4'],['votPT','Votos válidos','var(--mut)','2 4']];
+  const S=[['areaPT',T('g_area'),'var(--red)',''],['eleitPT',T('g_eleit'),'#8a2f33','6 4'],['votPT',T('g_vot'),'var(--mut)','2 4']];
   let g=[0,25,50,75,100].map(v=>`<line x1="${m.l}" x2="${m.l+iw}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v}%</text>`).join('');
   g+=ks.map(a=>`<text x="${x(+a)}" y="${H-8}" text-anchor="middle" ${a===st.ano?'style="fill:var(--ink);font-weight:800"':''}>${W<520?"'"+a.slice(2):a}</text>`).join('');
   g+=`<line x1="${x(+st.ano)}" x2="${x(+st.ano)}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--key)" stroke-width="6" opacity=".6"/>`;
   for(const [k,n,c,da] of S){
     g+=`<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-dasharray="${da}" points="${ks.map(a=>x(+a)+','+y(ANOS[a][k])).join(' ')}"/>`;
-    g+=ks.map(a=>`<circle cx="${x(+a)}" cy="${y(ANOS[a][k])}" r="4" fill="${c}"><title>${n} ${a}: ${ANOS[a][k]}%</title></circle>`).join('');
-    if(W>=520){const v=ANOS['2026'][k];g+=`<text x="${x(2026)+10}" y="${y(v)+4}" style="fill:var(--ink)">${n} ${String(v).replace('.',',')}%</text>`}
+    g+=ks.map(a=>`<circle cx="${x(+a)}" cy="${y(ANOS[a][k])}" r="4" fill="${c}"><title>${esc(n)} ${a}: ${pct(ANOS[a][k])}%</title></circle>`).join('');
+    if(W>=520){const v=ANOS['2026'][k];g+=`<text x="${x(2026)+10}" y="${y(v)+4}" style="fill:var(--ink)">${esc(n)} ${pct(v)}%</text>`}
   }
   svg.innerHTML=g;
 }
 const roG=new ResizeObserver(grafico);roG.observe(svg);
+
+function textos(){
+  document.documentElement.lang=T('loc');
+  document.title=T('titulo');
+  for(const el of document.querySelectorAll('[data-i]'))el.textContent=T(el.dataset.i);
+  $('#stage').setAttribute('aria-label',T('mapa'));
+  $('#tec').setAttribute('aria-label',T('tec'));$('#modo').setAttribute('aria-label',T('modo'));$('#anos').setAttribute('aria-label',T('eleicao'));
+  $('#prev').setAttribute('aria-label',T('anterior_al'));
+  svg.setAttribute('aria-label',T('g_al'));
+  const play=$('#play');if(play){play.textContent=timer?T('pausar'):T('animar');play.setAttribute('aria-label',T('animar_al'))}
+  $('#metBand').innerHTML=`<h2>${esc(T('metodologia'))}</h2>`+T('met');
+  $('#dlgBody').innerHTML=T('met');
+  historia();
+}
+function historia(){
+  const P=TX[L].passos[st.passo];
+  $('#sT').textContent=P[0];$('#sP').textContent=P[1];$('#sN').textContent=`${st.passo+1} ${T('de')} ${PASSOS.length}`;
+  $('#prev').disabled=st.passo===0;$('#next').textContent=st.passo===PASSOS.length-1?T('inicio'):T('proximo');
+}
 
 function render(voar){
   botoes();legenda();kpis();tabela();grafico();
@@ -16677,33 +16866,41 @@ function render(voar){
   deckgl.setProps(props);
 }
 
-function para(){if(timer){clearInterval(timer);timer=null}const b=$('#play');if(b){b.setAttribute('aria-pressed','false');b.textContent='▶ Animar'}}
+function para(){if(timer){clearInterval(timer);timer=null}const b=$('#play');if(b){b.setAttribute('aria-pressed','false');b.textContent=T('animar')}}
 function anima(){
   if(timer){para();return}
   const ks=Object.keys(ANOS);
   const passoAno=()=>{const i=ks.indexOf(st.ano);st.ano=ks[(i+1)%ks.length];if(st.modo==='mudanca'&&!anterior(st.ano))st.modo='saldo';render()};
-  $('#play').setAttribute('aria-pressed','true');$('#play').textContent='❚❚ Pausar';
+  $('#play').setAttribute('aria-pressed','true');$('#play').textContent=T('pausar');
   if(st.ano===ks[ks.length-1]){st.ano=ks[0];render()}else passoAno();
   timer=setInterval(()=>{passoAno();if(st.ano===ks[ks.length-1])para()},1700);
 }
 function passo(i){
   para();
   st.passo=Math.max(0,Math.min(PASSOS.length-1,i));const P=PASSOS[st.passo];
-  $('#sT').textContent=P.t;$('#sP').textContent=P.p;$('#sN').textContent=`${st.passo+1} de ${PASSOS.length}`;
-  $('#prev').disabled=st.passo===0;$('#next').textContent=st.passo===PASSOS.length-1?'Início':'Próximo →';
+  historia();
   if(P.s)Object.assign(st,P.s);
   render(P.v);
 }
+function lingua(l){
+  if(!TX[l])return;L=l;
+  try{localStorage.setItem('relevo-lang',l)}catch(e){}
+  textos();render();
+}
 
 function liga(){
-  $('#anos').innerHTML=Object.keys(ANOS).map(a=>`<button data-v="${a}">${a}</button>`).join('')+'<button id="play" aria-pressed="false" aria-label="Animar a série de eleições">▶ Animar</button>';
+  $('#anos').innerHTML=Object.keys(ANOS).map(a=>`<button data-v="${a}">${a}</button>`).join('')+'<button id="play" aria-pressed="false"></button>';
   $('#anos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='play'){anima();return}para();st.ano=b.dataset.v;if(st.modo==='mudanca'&&!anterior(st.ano))st.modo='saldo';render()});
   $('#tec').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const era=st.tec;st.tec=b.dataset.v;render(st.tec==='prismas'?(era==='prismas'?null:'prisma'):st.tec==='relevo'?(era==='relevo'?null:'brasil'):(tres(era)?'plano':null))});
   $('#modo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st.modo=b.dataset.v;render()});
+  $('#lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b)lingua(b.dataset.l)});
+  $('#metodo').addEventListener('click',()=>{const d=$('#dlg');try{d.showModal()}catch(err){d.setAttribute('open','')}});
+  $('#fechar').addEventListener('click',()=>{const d=$('#dlg');try{d.close()}catch(err){d.removeAttribute('open')}});
+  $('#dlg').addEventListener('click',e=>{if(e.target===e.currentTarget)$('#fechar').click()});
   $('#prev').addEventListener('click',()=>passo(st.passo-1));
   $('#next').addEventListener('click',()=>passo(st.passo===PASSOS.length-1?0:st.passo+1));
   $('#tab thead').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;if(k===sortK)sortD*=-1;else{sortK=k;sortD=-1}tabela()});
-  document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,th'))return;if(e.key==='ArrowRight'){e.preventDefault();passo(st.passo+1)}if(e.key==='ArrowLeft'){e.preventDefault();passo(st.passo-1)}});
+  document.addEventListener('keydown',e=>{if($('#dlg').open||e.target.closest('input,textarea,th'))return;if(e.key==='ArrowRight'){e.preventDefault();passo(st.passo+1)}if(e.key==='ArrowLeft'){e.preventDefault();passo(st.passo-1)}});
   new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>render());
 }
@@ -16712,8 +16909,8 @@ Promise.resolve(JSON.parse(document.getElementById('dados').textContent)).then(d
   D=d;ANOS=d.anos;
   deckgl=new deck.Deck({parent:$('#map'),views:new deck.MapView({repeat:false}),initialViewState:VIEW.brasil,controller:{dragRotate:true,touchRotate:true,keyboard:false,scrollZoom:{speed:.01,smooth:true}},onViewStateChange:({viewState})=>{cur=viewState},
     onHover:tip,getCursor:({isHovering})=>isHovering?'pointer':'grab',style:{position:'absolute',inset:'0'}});
-  liga();passo(0);
-}).catch(err=>{$('#sT').textContent='Não foi possível carregar os dados';$('#sP').textContent=String(err)});
+  liga();textos();passo(0);
+}).catch(err=>{$('#sT').textContent=T('erro');$('#sP').textContent=String(err)});
 }
 </script>
 </body>
